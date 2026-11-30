@@ -20,6 +20,7 @@ You also need:
 - `ffmpeg` (with `ffprobe`)
 - Python 3.9 or newer, with numpy: `pip install numpy`
 - An ElevenLabs API key, set as `ELEVENLABS_API_KEY`. Transcription uses ElevenLabs Scribe, which is a paid API.
+- A Gemini API key, set as `GEMINI_API_KEY`, for the last check. Claude cannot hear, so Gemini watches and listens to the finished video.
 
 ## Use
 
@@ -27,7 +28,7 @@ Open Claude Code in the folder with your raw clips and ask:
 
 > Use the clean-cuts skill to edit take1.mov into a tight 60 second cut. Remove retakes and pauses.
 
-Claude will transcribe the clip, write a cut list, test every cut against the audio, render, and check the result.
+Claude will transcribe the clip, write a cut list, test every cut against the audio, render, check the result, and ask Gemini to review the finished video.
 
 ## What is inside
 
@@ -37,6 +38,7 @@ Claude will transcribe the clip, write a cut list, test every cut against the au
 | `scripts/transcribe.py` | Word-level transcript, made in chunks of 12 s or less |
 | `scripts/cut.py` | Places each cut on silence, adds fades, joins the segments |
 | `scripts/check.py` | Transcribes the result again and compares it with the plan |
+| `scripts/review.py` | Sends the finished video to Gemini for a last look and listen |
 
 You can run the scripts yourself too. Each one prints its usage with `--help`.
 

@@ -15,6 +15,7 @@ So follow this rule for every cut: **choose WHAT to keep from the transcript, bu
 ## Before you start
 
 - Tools: `ffmpeg`, `ffprobe`, Python 3.9+ with `numpy`.
+- `GEMINI_API_KEY` for the last check in Step 6.
 - `ELEVENLABS_API_KEY` must be set in the environment. If it is missing, stop and ask the user for it. Do not switch to Whisper silently: it drops repeats and false starts, which are the exact words you need to see.
 - Work on the raw clips (voice only). Do not transcribe a version that already has music.
 
@@ -82,12 +83,33 @@ python3 scripts/check.py out.mp4 --lang hi
 
 This transcribes the finished video again and compares it with the words you planned. It fails if a 3-word phrase is heard more often than planned (a retake got through) or if more than 5% of the planned words are missing or different (a word got clipped). If it fails, fix the cut list and render again. Do not hand over a video that failed.
 
+## Step 6. Last check: let Gemini watch and listen
+
+```bash
+python3 scripts/review.py out.mp4
+```
+
+Always run this on the final video before you hand it over. You cannot hear, and the transcript check cannot find a pop at a join, a jump in loudness, or a cut that looks wrong on screen. Gemini takes the picture and the sound together and lists problems with timestamps.
+
+It needs `GEMINI_API_KEY`. If the key is missing, ask the user for it. If they do not want to use Gemini, tell them plainly that this check was skipped and nobody has listened to the result.
+
+**Gemini is a second opinion. It does not decide.** It can mishear words and report problems that are not there. Treat each item as a ticket and verify it:
+
+- It reports a cut at a time: look in `out.mp4.cuts.json`. If no segment starts or ends there, there is no cut, and the speaker simply said it that way.
+- It reports a missing or clipped word: look for that word in the transcript of the final video from Step 5.
+- It reports a pop or a loud join: check the cut level of that segment in the dry-run report.
+
+Fix the real ones, render again, and run Steps 5 and 6 again. Tell the user which reported items you checked and found to be false.
+
+Only send the finished video to Gemini, never the raw clips, unless the user says raw footage may be uploaded.
+
 ## What to tell the user
 
 - How many cuts landed in silence (for example "23 of 23").
-- The result of the check.
+- The result of the transcript check.
+- What Gemini reported, and what you found when you verified each item.
 - Any cut you could not place in silence, with its time, so they can listen to it.
-- That you could not listen to the audio yourself. The checks above are measurements, not a listen.
+- That you could not listen to the audio yourself. Your checks are measurements, and Gemini's review is a second opinion.
 
 ## Limits
 
